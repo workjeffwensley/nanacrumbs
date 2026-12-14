@@ -265,3 +265,4 @@ checkout and shows a paused banner.
 - Receipts in demo mode are compressed to data URLs; with Firebase they upload to Storage.
 - `ProductImage` uses plain `<img>` tags so remote Unsplash photos work without extra config.
 - Windows PowerShell blocks `npm.ps1`; use `npm.cmd run dev` if you hit an execution-policy error.
+"# nanacrumbs" 
