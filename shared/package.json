@@ -1,0 +1,35 @@
+{
+  "name": "@nanascrumbs/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./types": "./src/types.ts",
+    "./site": "./src/site.ts",
+    "./utils": "./src/utils.ts",
+    "./seed": "./src/seed.ts",
+    "./auth": "./src/auth.tsx",
+    "./cart": "./src/cart.tsx",
+    "./toast": "./src/toast.tsx",
+    "./data": "./src/data/index.ts",
+    "./data/local": "./src/data/local.ts",
+    "./data/firestore": "./src/data/firestore.ts",
+    "./firebase/client": "./src/firebase/client.ts",
+    "./firebase/upload": "./src/firebase/upload.ts",
+    "./components/ProductImage": "./src/components/ProductImage.tsx",
+    "./components/StatusBadge": "./src/components/StatusBadge.tsx",
+    "./components/QuantityStepper": "./src/components/QuantityStepper.tsx",
+    "./components/EmptyState": "./src/components/EmptyState.tsx"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "firebase": "^11.10.0",
+    "lucide-react": "^0.468.0",
+    "tailwind-merge": "^2.6.0"
+  },
+  "peerDependencies": {
+    "next": ">=15",
+    "react": ">=19",
+    "react-dom": ">=19"
+  }
+}

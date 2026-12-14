@@ -1,0 +1,30 @@
+{
+  "name": "nanascrumbs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nana's Crumbs — customer storefront and admin management system",
+  "workspaces": [
+    "customer",
+    "admin",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "concurrently -n customer,admin -c cyan,magenta \"npm:dev:customer\" \"wait-on tcp:3100 && npm run dev:admin\"",
+    "dev:customer": "npm --workspace @nanascrumbs/customer run dev",
+    "dev:admin": "npm --workspace @nanascrumbs/admin run dev",
+    "build": "npm run build --workspaces --if-present",
+    "build:customer": "npm --workspace @nanascrumbs/customer run build",
+    "build:admin": "npm --workspace @nanascrumbs/admin run build",
+    "start:customer": "npm --workspace @nanascrumbs/customer run start",
+    "start:admin": "npm --workspace @nanascrumbs/admin run start",
+    "deploy": "npm run build && firebase deploy --only hosting",
+    "deploy:customer": "npm run build:customer && firebase deploy --only hosting:customer",
+    "deploy:admin": "npm run build:admin && firebase deploy --only hosting:admin",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "cross-env": "^10.1.0",
+    "wait-on": "^9.5.1"
+  }
+}

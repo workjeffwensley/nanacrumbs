@@ -1,0 +1,84 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isOwner(resource) {
+      return signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    function receiptOnlyUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'receiptUrl', 'receiptName', 'reference', 'paymentStatus', 'status', 'updatedAt', 'timeline'
+      ])
+      && request.resource.data.paymentStatus in ['unpaid', 'submitted']
+      && request.resource.data.status in ['pending_payment', 'payment_review'];
+    }
+
+    // Public catalogue — anyone can browse, only admins can change.
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Promo codes are readable so checkout can validate them. Writes are admin-only;
+    // the callable `validatePromo` function performs the authoritative check.
+    match /promos/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'customer';
+      allow update: if isAdmin()
+        || (signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    match /orders/{id} {
+      allow read: if isAdmin() || isOwner(resource);
+
+      // Customers may only create their own order in the initial unpaid state.
+      // The placeOrder callable is the recommended, validated path.
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending_payment'
+        && request.resource.data.paymentStatus == 'unpaid';
+
+      // Admins manage everything. Customers may only attach a receipt.
+      allow update: if isAdmin() || (isOwner(resource) && receiptOnlyUpdate());
+
+      allow delete: if isAdmin();
+    }
+
+    match /customRequests/{id} {
+      allow read: if isAdmin() || isOwner(resource);
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+  }
+}

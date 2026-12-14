@@ -1,0 +1,18 @@
+{
+  "projects": {
+    "default": "nanacrumbs-1194b"
+  },
+  "targets": {
+    "nanacrumbs-1194b": {
+      "hosting": {
+        "customer": [
+          "nanacrumbsonline"
+        ],
+        "admin": [
+          "nanacrumbsonlineadmin"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
